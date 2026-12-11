@@ -30,7 +30,11 @@ Settings → Pages → Deploy from branch → `main` / root.
 - **Change a code link:** edit the `code:` value of that project.
 - **Add a certificate:** put `name.jpg` and `name-thumb.jpg` in `assets/certs/`, add an entry in `certs`.
 - **Add a logo:** drop the `.svg` into `assets/tech/` or `assets/ai/` and reference its file name.
+- **AI tools without a logo yet** (OpenCode, GitHub Copilot, Hermes Agent, n8n): they show a letter tile. Put the official `.svg` in `assets/ai/` and replace the `null` in `ai` with its file name.
+- **Mark a project as a capstone:** add `capstone` to `cat`, e.g. `cat: 'capstone genai'`. A project can sit in more than one filter.
+- **Add a Docker Hub button:** set `docker: 'https://hub.docker.com/r/...'` on the project.
 
 ## Things to fill in later
 - **ShipSense, AI Cloud Cost, Chest X-Ray:** the READMEs do not list test metrics. Add your accuracy, recall or R² to `stats` in `data.js`.
+- **Nexora live link:** it is shown as "Code only". After you deploy it (for example on Streamlit Community Cloud), set `live:` in its `data.js` block.
 - **Other repos you could add as cards:** Customer-Churn-Prediction, Cat-vs-Dog-Image-Classifier-PyTorch, Fake-Job-Posting-Detection-System, Indian-Food-Image-Classifier, Medical-insurance-cost-predictor, Resume-Skill-Extracter, Sentence-Auto-Completer-Bot.

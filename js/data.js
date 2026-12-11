@@ -4,6 +4,7 @@ var GH = 'https://github.com/Rohit-coder-py/';
 
 window.PORTFOLIO = {
   categories: [
+    { id: 'capstone', label: 'Capstones' },
     { id: 'genai', label: 'GenAI' },
     { id: 'nlp',   label: 'NLP' },
     { id: 'dl',    label: 'Deep learning' },
@@ -14,8 +15,39 @@ window.PORTFOLIO = {
      does  = what the app does, in plain words (shown first)
      stats = up to 3 numbers [value, label] that a recruiter can scan
      facts = short rows [name, text]: Data, Model, Note
-     live  = Streamlit link, code = this project's own GitHub repo */
+     cat   = one or more filter ids separated by a space, e.g. 'genai capstone'
+     live  = Streamlit link, code = this project's own GitHub repo, docker = optional Docker Hub link */
   projects: [
+    { title: 'Aether: Multi-Agent AI Workspace', cat: 'capstone genai', tag: 'Capstone · GenAI', wide: true,
+      does: 'An AI workspace where small specialist agents split the work instead of one model answering from memory. A Planner decides what is needed, a Document Analyst answers from your own PDF with page numbers, a Researcher searches the live web, and a Writer merges it all into one clean answer. A live status panel shows each agent working, so nothing is a black box.',
+      stats: [['19 / 19','manual tests passing (18 / 19 on the first run)'],['0 / 3','hallucinations on questions the PDF cannot answer'],['8 / 8','PDF answers cite the correct page']],
+      facts: [['Agents','LangChain agents with tool calling. The document tool is only attached when a PDF is loaded, so the model never calls a tool with nothing to read.'],
+              ['RAG','MiniLM embeddings and FAISS (top 4 passages), 1000-character chunks with 150 overlap. The PDF stays in memory and is never saved.'],
+              ['Model','Groq gpt-oss-20b at temperature 0.2, with Tavily for live web search.'],
+              ['Shipped','Custom “Patchwork Stitched” Streamlit theme, an About page, and a Docker image on Docker Hub (CPU-only, non-root, health check).'],
+              ['Note','The first test run caught a stale-memory answer and a missing citation. Both were fixed and re-tested, and the failure analysis is in the repo.']],
+      stack: ['LangChain','Groq','FAISS','Tavily','Docker','Streamlit'],
+      live: 'https://aether-rohitjha.streamlit.app/', code: GH + 'Aether', docker: 'https://hub.docker.com/r/rohitcoderpy/aether' },
+
+    { title: 'Nexora: Daily Technology Intelligence', cat: 'capstone genai', tag: 'Capstone · Agentic AI', wide: true,
+      does: 'Press one button and get a complete daily tech and AI briefing in Markdown, across seven areas from AI research to robotics. It gathers news, papers, repositories and discussions, drops duplicates, ranks what matters, and writes each section in parallel. Every link and every number is then checked against the articles that were actually fetched, and an editor agent reviews the result.',
+      stats: [['7','sections written in parallel'],['4','sources: Tavily, arXiv, GitHub, Hacker News'],['4','automatic checks before the editor sees it']],
+      facts: [['Checks','Every link must exist in the fetched pool, every story needs sources, claims must match the page text, and every number must appear in the source.'],
+              ['Workflow','A LangGraph pipeline: ingest, normalise and score, parallel writers, audit, editor agent, then at most one revision.'],
+              ['Honest label','Each story is tagged Confirmed, Announced, Reported or Rumour. The checks prove a source exists and matches the wording, not that a company’s claim is true.'],
+              ['Extras','A learning corner with a vocabulary table and one experiment you can build the same day.']],
+      stack: ['LangGraph','LangChain','Groq','Tavily','Pydantic','Streamlit'],
+      live: '', code: GH + 'nexora' },
+
+    { title: 'Facial Emotion Recognition', cat: 'capstone dl', tag: 'Capstone · Deep Learning',
+      does: 'Upload a face photo and it predicts one of 7 emotions, with a confidence score for each. A FastAPI backend serves the model and a Streamlit app sends the image and shows the result, so the model and the interface are separate parts.',
+      stats: [['67.07%','test accuracy, ResNet18'],['7','emotions'],['35.9K','FER2013 face images']],
+      facts: [['Data','FER2013, 48×48 grayscale faces. It is very uneven (7,215 happy images against 436 disgust), so I used class weights.'],
+              ['Model','ResNet18 transfer learning with two-phase fine-tuning. It beat MobileNetV2 (63.62%) and a CNN built from scratch (55.39%).'],
+              ['Note','Labels in this dataset are noisy, and the model reads expressions, not feelings. It is weakest on fear and sad, and on side views or sunglasses.']],
+      stack: ['PyTorch','ResNet18','FastAPI','Streamlit'],
+      live: 'https://facial-emotion-recognition-fastapi.streamlit.app/', code: GH + 'Facial-Emotion-Recognition' },
+
     { title: 'BankSaathi AI', cat: 'genai', tag: 'GenAI', wide: true,
       does: 'Explains banking terms like UPI, NEFT, EMI and KYC in Hindi, English or Hinglish, and checks a suspicious SMS or WhatsApp message for scams. It gives information only and never touches a bank account.',
       stats: [['3','tools: chat, term explainer, scam checker'],['Low / Med / High','scam risk level, with the red flags']],
@@ -112,17 +144,20 @@ window.PORTFOLIO = {
     { group: 'Languages', items: [['Python','python'],['SQL','sql']] },
     { group: 'Data analysis', items: [['Pandas','pandas'],['NumPy','numpy'],['Matplotlib','matplotlib'],['Seaborn','seaborn'],['Plotly','plotly']] },
     { group: 'ML & deep learning', items: [['PyTorch','pytorch'],['Scikit-learn','scikit-learn'],['Transformers','huggingface'],['ANN'],['CNN'],['RNN / LSTM'],['TF-IDF']] },
-    { group: 'Generative AI', items: [['LangChain','langchain'],['Hugging Face','huggingface'],['Groq','groq'],['Pydantic','pydantic'],['RAG'],['FAISS'],['ChromaDB']] },
-    { group: 'Apps & tools', items: [['Streamlit','streamlit'],['Git','git'],['GitHub','github']] },
-    { group: 'Learning now', now: true, items: [['AI agents'],['FastAPI','fastapi'],['Docker','docker']] }
+    { group: 'Generative AI & agents', items: [['LangChain','langchain'],['LangGraph'],['Hugging Face','huggingface'],['Groq','groq'],['Pydantic','pydantic'],['RAG'],['FAISS'],['ChromaDB'],['Multi-agent systems'],['Tavily']] },
+    { group: 'Apps & deployment', items: [['Streamlit','streamlit'],['FastAPI','fastapi'],['Docker','docker'],['n8n'],['Git','git'],['GitHub','github']] },
+    { group: 'Learning now', now: true, items: [['n8n automation'],['Docker deeper'],['MLOps'],['System design']] }
   ],
 
+  /* ai items: [name, logo file in assets/ai/ or null, short note]. null shows a letter tile;
+     drop the official .svg into assets/ai/ and put its file name here to replace it. */
   /* shown in the scrolling strip under the hero */
   strip: ['python','pytorch','scikit-learn','pandas','numpy','langchain','huggingface','groq','streamlit','fastapi','docker','git','github','sql','plotly','pydantic'],
 
   ai: [
-    { group: 'Coding agents',     items: [['Claude Code','claude-code','Coding agent'],['Codex','codex','Coding agent'],['Devin','devin','Software engineer agent']] },
+    { group: 'Coding agents',     items: [['Claude Code','claude-code','Coding agent'],['Codex','codex','Coding agent'],['Devin','devin','Software engineer agent'],['OpenCode',null,'Terminal coding agent'],['GitHub Copilot',null,'In-editor assistant'],['Hermes Agent',null,'AI agent']] },
     { group: 'App builders',      items: [['Lovable','lovable','Prompt to app'],['Replit','replit','Browser IDE and agent']] },
+    { group: 'Automation',        items: [['n8n',null,'Workflow automation']] },
     { group: 'Models & platforms', items: [['DeepSeek','deepseek','Open model'],['GLM 5.1','glm','Zhipu model'],['Kimi','kimi','K3.1 PRO'],['Ollama','ollama','Run models locally'],['Hugging Face','huggingface','Models and datasets'],['OpenRouter','openrouter','One API, many models']] }
   ],
 

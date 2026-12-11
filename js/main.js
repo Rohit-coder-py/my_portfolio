@@ -59,7 +59,7 @@
   var grid = document.getElementById('grid'), cards = [], live = 0;
   D.projects.forEach(function (p, i) {
     if (p.live) live++;
-    var c = el('article', 'card rv' + (p.wide ? ' card--wide' : '')); c.dataset.cat = p.cat; stagger(c, i);
+    var c = el('article', 'card rv' + (p.wide ? ' card--wide' : '')); c.dataset.cat = ' ' + p.cat + ' '; stagger(c, i);
     var top = el('div', 'card__top'); top.appendChild(el('span', 'card__tag', p.tag));
     top.appendChild(el('span', 'badge' + (p.live ? ' badge--live' : ''), p.live ? 'Live' : 'Code only')); c.appendChild(top);
     c.appendChild(el('h3', 'card__title', p.title)); c.appendChild(el('p', 'card__text', p.does));
@@ -76,7 +76,9 @@
     var chips = el('ul', 'chips chips--card'); p.stack.forEach(function (x) { chips.appendChild(el('li', null, x)); }); c.appendChild(chips);
     var links = el('div', 'card__links');
     if (p.live) links.appendChild(link('btn--solid', 'Live demo', p.live));
-    links.appendChild(link('btn--line', 'Code', p.code)); c.appendChild(links);
+    links.appendChild(link('btn--line', 'Code', p.code));
+    if (p.docker) links.appendChild(link('btn--line', 'Docker Hub', p.docker));
+    c.appendChild(links);
     grid.appendChild(c); cards.push(c);
   });
   document.getElementById('proj-sub').textContent = live === D.projects.length
@@ -85,7 +87,7 @@
 
   var filters = document.getElementById('filters');
   [{ id: 'all', label: 'All' }].concat(D.categories).forEach(function (cat) {
-    var count = cat.id === 'all' ? cards.length : cards.filter(function (c) { return c.dataset.cat === cat.id; }).length;
+    var count = cat.id === 'all' ? cards.length : cards.filter(function (c) { return c.dataset.cat.indexOf(' ' + cat.id + ' ') > -1; }).length;
     var b = el('button', null, cat.label); b.type = 'button'; b.dataset.filter = cat.id; b.setAttribute('aria-pressed', cat.id === 'all' ? 'true' : 'false');
     b.appendChild(el('span', null, String(count))); filters.appendChild(b);
   });
@@ -94,7 +96,7 @@
     var f = b.dataset.filter, shown = 0;
     filters.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
     cards.forEach(function (c) {
-      var ok = f === 'all' || c.dataset.cat === f; c.hidden = !ok;
+      var ok = f === 'all' || c.dataset.cat.indexOf(' ' + f + ' ') > -1; c.hidden = !ok;
       c.classList.remove('pop'); if (ok) { c.classList.add('in'); c.style.setProperty('--d', (shown++ * 60) + 'ms'); void c.offsetWidth; c.classList.add('pop'); }
     });
   });
@@ -105,7 +107,7 @@
     var box = el('div', 'ai__group'); box.appendChild(el('h3', null, g.group));
     var row = el('div', 'ai__row');
     g.items.forEach(function (it) {
-      var item = el('div', 'ai__item rv'); stagger(item, k++); item.appendChild(logo(it[1], 'ai', ''));
+      var item = el('div', 'ai__item rv'); stagger(item, k++); item.appendChild(it[1] ? logo(it[1], 'ai', '') : el('span', 'logo logo--mono', it[0].split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase()));
       var t = el('div'); t.appendChild(el('b', null, it[0])); t.appendChild(el('small', null, it[2])); item.appendChild(t); row.appendChild(item);
     });
     box.appendChild(row); ai.appendChild(box);
